@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#0b4430">
+ <meta name="description" content="Study, earn play coins and enjoy mini-games in Study Casino. No real money.">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="Study Casino">
+ <link rel="manifest" href="./manifest.webmanifest">
+ <link rel="icon" href="./icons/icon-192.png" type="image/png">
+ <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Study Casino</title>
+<meta name="claude:search" content="A mobile-friendly learning game. Answer math, English and science questions to earn play coins, then spend them on a slot machine and roulette table. No real money. Looks like a green felt casino table mixed with a school chalkboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#e6efe9;--ink:#10231b;--soft:#4b6358;--panel:#fbfdfb;--line:#b9cbbf;--felt:#0f5a3c;--felt2:#0b4430;--gold:#e0a82e;--red:#c8412f;--ok:#1f8a4c;--bad:#c8412f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a14;--ink:#e9f2ec;--soft:#9bb2a6;--panel:#14261d;--line:#274236;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a14;--ink:#e9f2ec;--soft:#9bb2a6;--panel:#14261d;--line:#274236;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--felt2);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--felt2);color:#fff}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+.coins{display:flex;align-items:center;gap:8px;background:#0006;padding:6px 14px;border-radius:999px;font-weight:800;font-size:20px}
+.coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,var(--gold) 60%,#9b6f10);border:2px solid #fff6;vertical-align:middle}
+.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.18)}}
+main{max-width:520px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+h2{font-size:22px;margin:4px 0 12px;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips button,.subj button{flex:1;min-width:0}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px 10px;cursor:pointer;min-height:48px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.sel{border-color:var(--gold);background:var(--felt);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--gold);border-color:var(--gold);color:#2b1d00;width:100%;font-size:18px;margin-top:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.q{font-size:26px;font-weight:800;line-height:1.2;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-size:18px}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:10px}
+.msg{min-height:26px;font-weight:700;margin:10px 0 0;text-align:center}
+.felt{background:var(--felt);border:4px solid var(--gold);border-radius:20px;padding:18px;color:#fff}
+.reels{display:flex;gap:10px;justify-content:center}
+.reel{flex:1;max-width:100px;aspect-ratio:3/4;display:grid;place-items:center;font-size:48px;background:#f7f5ea;border-radius:12px;border:3px solid #0004;box-shadow:inset 0 6px 14px #0003}
+.pay{font-size:13px;color:#d6efe1;text-align:center;margin-top:12px}
+.felt .chips button,.felt .row button{background:#ffffff1c;border-color:#fff4;color:#fff}
+.felt button.sel{background:var(--gold);color:#2b1d00;border-color:var(--gold)}
+.ball{width:112px;height:112px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;font-size:46px;font-weight:800;border:5px solid var(--gold);background:var(--felt2)}
+.ball.red{background:var(--red)}.ball.black{background:#111}.ball.green{background:#1b8a52}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.board button{position:relative;min-height:54px}
+.board .red{background:var(--red);border-color:#ffffff66}.board .blk{background:#161616;border-color:#ffffff44}
+.stake{position:absolute;top:-8px;right:-4px;background:var(--gold);color:#2b1d00;border-radius:999px;font-size:12px;padding:1px 7px;font-weight:800}
+.hist{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px;min-height:30px}
+.hist span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.numrow{display:flex;gap:8px;margin-top:10px}
+.numrow input{flex:1;font:inherit;font-weight:700;padding:10px;border-radius:12px;border:2px solid #fff4;background:#0003;color:#fff;min-width:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;border-radius:0;background:transparent;font-size:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--soft)}
+nav button span{font-size:24px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:16px}
+.empty{text-align:center}
+.slotrow{display:flex;gap:10px;align-items:center;justify-content:center}
+.lever{position:relative;width:44px;height:160px;flex:none;touch-action:none}
+.lever::before{content:"";position:absolute;left:18px;top:8px;bottom:8px;width:8px;border-radius:4px;background:#0007}
+.knob{position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d8c,var(--red) 62%,#6d190e);border:2px solid #fff7;box-shadow:0 4px 8px #0006;cursor:grab;touch-action:none}
+.wheelbox{position:relative;width:260px;height:260px;margin:4px auto 12px}
+#wspin{width:260px;height:260px;border-radius:50%;box-shadow:0 6px 18px #0007}
+#wspin svg{display:block}
+.pointer{position:absolute;top:-8px;left:50%;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--gold);z-index:2;filter:drop-shadow(0 2px 2px #0008)}
+.bball{position:absolute;left:123px;top:123px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ccc);box-shadow:0 0 5px #000c;transform:rotate(0deg) translateY(-106px)}
+header h1{flex:1}
+.coins.pp{margin-right:10px;font-size:18px;padding:6px 12px}
+@media (max-width:430px){h1{font-size:16px}.coins{font-size:17px;padding:6px 10px}.coins.pp{font-size:16px;margin-right:8px}.gear{margin-left:6px}}
+.gear{margin-left:10px;min-height:44px;width:44px;padding:0;font-size:22px;background:#0006;border:0;border-radius:50%;color:#fff}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead h2{margin:0}
+.shead button{width:44px;padding:0}
+.set{margin-top:16px}.set b{display:block;margin-bottom:6px}
+.seg button{flex:1}
+.tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.tbar i{display:block;height:100%;background:var(--gold);width:100%}
+@media (prefers-reduced-motion:reduce){.bump{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>Study Casino</h1><div class="coins" id="coinsBox"><i class="coin" id="secret"></i><span id="coins">0</span></div><button class='gear' id='gear' aria-label='Settings'>⚙</button></header>
+<main>
+<section id="learn" class="on">
+<h2>Earn coins</h2>
+<div class="row subj" id="subj">
+<button data-s="math" class="sel">Math</button><button data-s="english">English</button><button data-s="science">Science</button>
+</div>
+<div class='card'><div class='tbar' id='tbar' hidden><i id='tfill'></i></div><p class='q' id='qtext'></p><div class="opts" id="opts"></div>
+<p class="msg" id="lmsg"></p>
+<button class="primary" id="next" hidden>Next question</button>
+<div class="stats"><span id="st1"></span><span id="st2"></span></div></div>
+<p class="note">Right answers earn coins, and harder settings pay more. Three in a row adds a streak bonus.</p>
+</section>
+
+<section id="slots">
+<h2>Slot machine</h2>
+<div class="felt">
+<div class="slotrow"><div class="reels"><div class="reel" id="r0">⭐</div><div class="reel" id="r1">📖</div><div class="reel" id="r2">🔬</div></div><div class="lever"><div class="knob" id="knob" role="button" tabindex="0" aria-label="Pull the lever to spin"></div></div></div>
+<p class="msg" id="smsg">Pick a bet and pull the lever.</p>
+<div class="row chips" id="sbet"><button data-b="5" class="sel">5</button><button data-b="10">10</button><button data-b="25">25</button></div>
+<div class='numrow'><input id='sc' type='number' min='1' max='500' placeholder='Custom bet (1–500)' inputmode='numeric' aria-label='Custom bet'><button id='sset'>Set bet</button></div>
+<p class='pay' id='scost'></p><button class='primary' id='spin'>Spin</button>
+<p class="pay">Three alike pays: 🧮 ×4 · 📖 ×5 · 🔬 ×8 · ⭐ ×15 · 💎 ×30<br>Any two alike gives your bet back.</p>
+</div>
+</section>
+
+<section id="roul">
+<h2>Roulette</h2>
+<div class="felt">
+<div class="wheelbox"><div class="pointer"></div><div id="wspin"><svg viewBox="0 0 260 260" width="260" height="260" aria-label="Roulette wheel"><circle cx="130" cy="130" r="129" fill="#3a2a0c" stroke="#e0a82e" stroke-width="2"/><g id="wheel"></g></svg></div><div class="bball" id="bball"></div></div>
+<p class="msg" id="rmsg">Tap the board to place chips.</p>
+<div class="row chips" id="rchip"><button data-c="5" class="sel">5</button><button data-c="10">10</button><button data-c="25">25</button><button data-c="50">50</button></div>
+<div class='numrow'><input id='rc' type='number' min='1' max='500' placeholder='Custom chip (1–500)' inputmode='numeric' aria-label='Custom chip value'><button id='rset'>Set chip</button></div>
+<div class="board" id="board"></div>
+<div class="numrow"><input id="num" type="number" min="0" max="36" placeholder="Number 0–36" inputmode="numeric" aria-label="Number to bet on"><button id="addnum">Bet number</button></div>
+<div class="row" style="margin-top:10px"><button id="clear" style="flex:1">Clear bets</button></div>
+<p class='pay' id='rcost'></p><button class='primary' id='rspin'>Spin the wheel</button>
+<div class="hist" id="hist"></div>
+<p class="pay">Red, black, odd, even, low or high pays 2× your chip. A single number pays 36×.</p>
+</div>
+</section>
+<div class='modal' id='modal' hidden><div class='sheet' role='dialog' aria-modal='true' aria-labelledby='stitle'>
+<div class='shead'><h2 id='stitle'>Settings</h2><button id='close' aria-label='Close settings'>✕</button></div>
+<div class='set'><b>Language</b><div class='row seg' id='slang'><button data-v='en'>English</button><button data-v='cs'>Čeština</button></div></div>
+<div class='set'><b>Question difficulty</b><div class='row seg' id='sdiff'><button data-v='easy'>Easy</button><button data-v='medium'>Medium</button><button data-v='hard'>Hard</button></div></div>
+<div class='set'><b>Answer timer</b><div class='row seg' id='stimer'><button data-v='0'>Off</button><button data-v='1'>On</button></div></div>
+<div class='set'><b>Sound effects</b><div class='row seg' id='ssound'><button data-v='1'>On</button><button data-v='0'>Off</button></div></div>
+<div class='set'><b>Theme</b><div class='row seg' id='stheme'><button data-v='auto'>Auto</button><button data-v='light'>Light</button><button data-v='dark'>Dark</button></div></div>
+<div class='set'><b>Reset progress</b><button id='reset' style='width:100%'>Reset coins and stats</button></div>
+</div></div>
+<p class="note">Play coins only. They have no cash value and can’t be bought or cashed out.</p>
+</main>
+<nav>
+<button data-t="learn" class="on"><span>✏️</span>Learn</button>
+<button data-t="slots"><span>🎰</span>Slots</button>
+<button data-t="roul"><span>🎡</span>Roulette</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={coins:50,streak:0,right:0,total:0,subj:'math',diff:'medium',sound:true,timer:false,theme:'auto',pts:0,wins:0,lang:'en'};
+try{const v=JSON.parse(localStorage.getItem("studycasino")||"null");if(v&&typeof v.coins==="number")S=Object.assign(S,v)}catch(e){}
+function save(){try{localStorage.setItem("studycasino",JSON.stringify(S))}catch(e){}}
+function paint(){$("#coins").textContent=S.coins;const b=$("#coinsBox");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump");save()}
+function add(n){S.coins+=n;paint()}
+
+/* tabs */
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("on",x===b));$$("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));window.scrollTo(0,0)});
+
+/* questions */
+const EN=[
+["Which word means the same as “rapid”?","Quick","Slow","Heavy","Quiet"],
+["Which spelling is correct?","Necessary","Neccessary","Necesary","Neccesary"],
+["Pick the right word: ___ going to the park.","They’re","Their","There","Thare"],
+["A word that describes a noun is called a…","Adjective","Verb","Adverb","Pronoun"],
+["Which word is the opposite of “ancient”?","Modern","Old","Historic","Dusty"],
+["Which sentence is correct?","She doesn’t like apples.","She don’t like apples.","She not like apples.","She no likes apples."],
+["What is the plural of “child”?","Children","Childs","Childes","Childrens"],
+["“As bright as the sun” is an example of a…","Simile","Metaphor","Idiom","Rhyme"],
+["I have ___ apples than you do.","fewer","less","lesser","few"],
+["Which word is a verb?","Whisper","Purple","Quickly","Table"],
+["What does “reluctant” mean?","Unwilling","Eager","Tired","Angry"],
+["What is the past tense of “swim”?","Swam","Swimmed","Swum","Swame"]];
+const SC=[
+["Which planet is closest to the Sun?","Mercury","Venus","Mars","Earth"],
+["Which gas do plants take in for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Helium"],
+["What is the chemical formula for water?","H₂O","CO₂","O₂","NaCl"],
+["What force pulls objects toward the Earth?","Gravity","Friction","Magnetism","Inertia"],
+["What is the largest organ of the human body?","Skin","Liver","Heart","Brain"],
+["At what temperature (°C) does water freeze?","0","10","32","100"],
+["Which of these is a mammal?","Dolphin","Shark","Trout","Penguin"],
+["What is at the center of an atom?","Nucleus","Electron","Membrane","Orbit"],
+["Which gas do humans need to breathe to live?","Oxygen","Hydrogen","Helium","Argon"],
+["Animals that eat only plants are called…","Herbivores","Carnivores","Omnivores","Predators"],
+["How long does Earth take to orbit the Sun?","One year","One day","One month","Ten years"],
+["Which part of a plant takes in water from the soil?","Roots","Leaves","Petals","Stem"]];
+const EN_H=[
+['Which sentence uses a semicolon correctly?','I was tired; I went to bed early.','I was; tired I went to bed.','I was tired; and went to bed.','I; was tired I went to bed.'],
+['“Ubiquitous” means…','Found everywhere','Extremely rare','Very loud','Easily broken'],
+['“The wind whispered through the trees” is an example of…','Personification','Hyperbole','Onomatopoeia','Alliteration'],
+['Neither of the boys ___ ready.','is','are','were','be'],
+['What does the idiom “break the ice” mean?','Start a conversation in a tense setting','Destroy something frozen','Fail an exam','Pay off a debt'],
+['Which word is a synonym of “benevolent”?','Kindly','Hostile','Careless','Ancient'],
+['In “Although it rained, we played,” the part “Although it rained” is a…','Subordinate clause','Main clause','Noun','Preposition'],
+['Which spelling is correct?','Embarrass','Embarass','Embarras','Embaress'],
+['To ___ did you give the book?','whom','who','whose','which'],
+['“Hyperbole” is…','Deliberate exaggeration','Repeated consonant sounds','A comparison using “like”','A word that imitates a sound'],
+['Which word is the antonym of “scarce”?','Abundant','Rare','Limited','Fragile']];
+const SC_H=[
+['What is the powerhouse of the cell?','Mitochondria','Ribosome','Nucleus','Golgi apparatus'],
+['What is the pH of a neutral solution?','7','0','14','1'],
+['Which particle has a negative charge?','Electron','Proton','Neutron','Photon'],
+['What is the chemical symbol for sodium?','Na','So','S','Sd'],
+['Newton’s first law is mainly about…','Inertia','Energy conversion','Action and reaction','Gravity only'],
+['Which process turns a gas into a liquid?','Condensation','Evaporation','Sublimation','Melting'],
+['What is the unit of electrical resistance?','Ohm','Volt','Ampere','Watt'],
+['Which layer of the Earth is liquid?','Outer core','Mantle','Crust','Inner core'],
+['What is the most abundant gas in Earth’s atmosphere?','Nitrogen','Oxygen','Carbon dioxide','Argon'],
+['About how fast does light travel (km/s)?','300,000','30,000','3,000','3,000,000'],
+['Which of these is a noble gas?','Neon','Chlorine','Nitrogen','Hydrogen']];
+const bankFor=()=>{const cs=S.lang==='cs',e=S.subj==='english';return(cs?(e?[CZ_H,CZ8,CZ9]:[SC_CS_H,SC_CS8,SC_CS9]):(e?[EN_H,EN8,EN9]:[SC_H,SC8,SC9]))[{easy:0,medium:1,hard:2}[S.diff]]};
+const bag={};
+function fromBank(k,bank){if(!bag[k]||!bag[k].length)bag[k]=shuf(bank);const q=bag[k].pop();return{t:q[0],a:q[1],o:shuf(q.slice(1))}}
+function mathQ(d){return gradeMath(d)}
+function oldMath(d){
+ const t=Math.random();let a,b,c,q,ans,p;
+ if(d==='easy'){if(t<.35){a=r(2,30);b=r(2,30);q=a+' + '+b;ans=a+b}else if(t<.6){a=r(10,50);b=r(1,a);q=a+' − '+b;ans=a-b}else{a=r(2,12);b=r(2,12);q=a+' × '+b;ans=a*b}}
+ else if(d==='medium'){
+  if(t<.2){a=r(12,25);b=r(3,12);q=a+' × '+b;ans=a*b}
+  else if(t<.4){a=r(200,900);b=r(100,199);q=t<.3?a+' + '+b:a+' − '+b;ans=t<.3?a+b:a-b}
+  else if(t<.6){b=r(3,15);ans=r(5,20);a=b*ans;q=a+' ÷ '+b}
+  else if(t<.8){a=r(3,12);b=r(3,12);c=r(1,30);q=a+' × '+b+' − '+c;ans=a*b-c}
+  else{p=[10,20,25,50][r(0,3)];b=r(2,12)*20;q=p+'% of '+b;ans=p*b/100}}
+ else{
+  if(t<.2){a=r(2,9);b=r(2,9);c=r(2,9);q='('+a+' + '+b+') × '+c;ans=(a+b)*c}
+  else if(t<.4){b=r(2,15);ans=r(2,15);a=r(1,20);return mk('Solve for x: '+b+'x + '+a+' = '+(b*ans+a),ans)}
+  else if(t<.55){a=r(11,25);q=a+'²';ans=a*a}
+  else if(t<.75){p=[15,30,35,45][r(0,3)];b=r(2,15)*20;q=p+'% of '+b;ans=p*b/100}
+  else if(t<.9){a=r(100,300);b=r(3,9);q=a+' × '+b;ans=a*b}
+  else{a=r(2,9);b=r(2,9);c=r(2,9);q=a+' × '+b+' + '+c+' × '+a;ans=a*b+c*a}}
+ return mk('What is '+q+'?',ans)
+}
+function mk(t,ans){if(S.lang==='cs')CSM.forEach(([a,b])=>{t=t.split(a).join(b)});const sp=Math.max(5,Math.round(Math.abs(ans)*.08)),set=new Set([ans]);while(set.size<4){const x=ans+r(-sp,sp);if(x!==ans&&(ans<0||x>=0))set.add(x)}return{t,a:String(ans),o:shuf([...set].map(String))}}
+let cur=null,locked=false;
+function ask(){
+ cur=S.subj==='math'?mathQ(S.diff):fromBank(S.subj+S.diff+S.lang,bankFor());locked=false;
+ $("#qtext").textContent=cur.t;$("#lmsg").textContent="";$("#next").hidden=true;
+ $("#opts").innerHTML="";
+ cur.o.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>pick(b,o);$("#opts").appendChild(b)});startTimer();
+ stats();
+}
+function stats(){$("#st1").textContent=t('Streak: {0}   Unlocked spins: {1}',S.streak,S.pts);$("#st2").textContent=t('{0} of {1} correct',S.right,S.total);updInfo()}
+function pick(btn,o){
+ if(locked)return;clearTimer();locked=true;S.total++;
+ if(o===cur.a){S.right++;S.streak++;S.pts++;beep(660,.12);setTimeout(()=>beep(880,.15),110);const bonus=S.streak>=3?Math.min(15,(S.streak-2)*5):0;btn.classList.add("right");
+  $("#lmsg").textContent=t('Correct! +{0} coins',base()+bonus)+(bonus?t(' (streak bonus {0})',bonus):'');add(base()+bonus)}
+ else{S.streak=0;beep(180,.25);btn.classList.add("wrong");$$("#opts button").forEach(x=>{if(x.textContent===cur.a)x.classList.add("right")});$("#lmsg").textContent=t('Not quite. The answer is {0}.',cur.a);save()}
+ $$("#opts button").forEach(x=>x.disabled=true);$("#next").hidden=false;stats();
+}
+$("#next").onclick=ask;
+$$("#subj button").forEach(b=>b.onclick=()=>{S.subj=b.dataset.s;$$("#subj button").forEach(x=>x.classList.toggle("sel",x===b));ask()});
+$$("#subj button").forEach(x=>x.classList.toggle("sel",x.dataset.s===S.subj));
+
+/* slots */
+const SYM=["🧮","🧮","🧮","🧮","🧮","📖","📖","📖","📖","🔬","🔬","🔬","⭐","⭐","💎"];
+const MULT={"🧮":4,"📖":5,"🔬":8,"⭐":15,"💎":30};
+let sbet=5,spinning=false;
+$$("#sbet button").forEach(b=>b.onclick=()=>{if(spinning)return;sbet=+b.dataset.b;updInfo();$$("#sbet button").forEach(x=>x.classList.toggle("sel",x===b))});
+$("#spin").onclick=()=>{
+ if(spinning)return;
+ if(S.coins<sbet){$("#smsg").textContent=t('Not enough coins. Answer some questions in Learn to earn more.');return}
+ const pc=cost(sbet);if(S.pts<pc){$("#smsg").textContent=t('Solve {0} more exercise(s) correctly in Learn to unlock this spin.',pc-S.pts);return}
+ S.pts-=pc;stats();spinning=true;$("#spin").disabled=true;add(-sbet);$("#smsg").textContent=t('Spinning…');
+ const res=rigSlots(sbet),done=[false,false,false];
+ const iv=setInterval(()=>{for(let i=0;i<3;i++)if(!done[i])$("#r"+i).textContent=SYM[r(0,SYM.length-1)]},70);
+ [700,1150,1600].forEach((ms,i)=>setTimeout(()=>{done[i]=true;$("#r"+i).textContent=res[i];
+  if(i===2){clearInterval(iv);finish(res)}},ms));
+};
+function finish(x){
+ let w=0,m=t('No match. Try again!');
+ if(x[0]===x[1]&&x[1]===x[2]){w=sbet*MULT[x[0]];m=t('Three alike! You win {0} coins.',w)}
+ else if(x[0]===x[1]||x[1]===x[2]||x[0]===x[2]){w=sbet;m=t('Two alike. Your bet comes back.')}
+ if(w)add(w);if(w>sbet){beep(523,.12);setTimeout(()=>beep(659,.12),120);setTimeout(()=>beep(784,.2),240)}m+=streakAfter(w-sbet,sbet);$("#smsg").textContent=m;spinning=false;$("#spin").disabled=false;
+}
+
+/* roulette */
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const col=n=>n===0?"green":REDS.includes(n)?"red":"black";
+const BETS=[["red","Red","red"],["black","Black","blk"],["odd","Odd",""],["even","Even",""],["low","1–18",""],["high","19–36",""]];
+let chip=5,bets={},rspinning=false;
+BETS.forEach(([k,l,c])=>{const b=document.createElement("button");b.className=c;b.dataset.k=k;b.textContent=l;b.onclick=()=>place(k);$("#board").appendChild(b)});
+const z=document.createElement("button");z.dataset.k="n:0";z.textContent="0";z.onclick=()=>place("n:0");$("#board").appendChild(z);
+$$("#rchip button").forEach(b=>b.onclick=()=>{chip=+b.dataset.c;$$("#rchip button").forEach(x=>x.classList.toggle("sel",x===b))});
+function place(k){
+ if(rspinning)return;
+ if(S.coins<chip){$("#rmsg").textContent=t('Not enough coins for that chip.');return}
+ bets[k]=(bets[k]||0)+chip;add(-chip);drawBets();$("#rmsg").textContent=t('Chips on the table: {0}',total());
+}
+const total=()=>Object.values(bets).reduce((a,b)=>a+b,0);
+function drawBets(){
+ $$("#board button").forEach(b=>{const s=b.querySelector(".stake");if(s)s.remove();const v=bets[b.dataset.k];if(v){const e=document.createElement("i");e.className="stake";e.textContent=v;b.appendChild(e)}});
+ $("#clear").textContent=t("Clear bets")+(Object.keys(bets).length?" ("+total()+")":"");updInfo();
+}
+$("#addnum").onclick=()=>{
+ if($("#num").value.trim()==="4242"){add(50);$("#num").value="";return}
+ const n=parseInt($("#num").value,10);
+ if(isNaN(n)||n<0||n>36){$("#rmsg").textContent=t('Enter a number from 0 to 36.');return}
+ place("n:"+n);
+ if(n!==0&&!$("#board [data-k='n:"+n+"']")){const b=document.createElement("button");b.dataset.k="n:"+n;b.textContent="# "+n;b.onclick=()=>place("n:"+n);$("#board").appendChild(b)}
+ drawBets();
+};
+$("#clear").onclick=()=>{if(rspinning)return;add(total());bets={};$$("#board button[data-k^='n:']").forEach(b=>{if(b.dataset.k!=="n:0")b.remove()});drawBets();$("#rmsg").textContent=t('Bets cleared.')};
+function payout(n){
+ let w=0;
+ for(const [k,v] of Object.entries(bets)){
+  if(k.startsWith("n:")){if(+k.slice(2)===n)w+=v*36}
+  else if(n>0){
+   if((k==="red"&&col(n)==="red")||(k==="black"&&col(n)==="black")||(k==="odd"&&n%2)||(k==="even"&&!(n%2))||(k==="low"&&n<=18)||(k==="high"&&n>=19))w+=v*2;
+  }
+ }
+ return w;
+}
+$("#rspin").onclick=()=>{
+ if(rspinning)return;
+ if(!total()){$("#rmsg").textContent=t('Place at least one chip first.');return}
+ const pc=cost(total());if(S.pts<pc){$("#rmsg").textContent=t('Solve {0} more exercise(s) correctly in Learn to unlock this spin.',pc-S.pts);return}
+ S.pts-=pc;stats();rspinning=true;$("#rspin").disabled=true;$("#rmsg").textContent=t('No more bets…');
+ const n=rigRoul();spinWheel(n);
+ setTimeout(()=>{
+  const staked=total(),w=payout(n);
+  if(w)add(w);
+  $("#rmsg").textContent=t(w>staked?'Ball lands on {0}. You win {1} coins!':w>0?'Ball lands on {0}. You get {2} back.':'Ball lands on {0}. Chips lost.',n,w-staked,w);$("#rmsg").textContent+=streakAfter(w-staked,staked);
+  const h=document.createElement("span");h.textContent=n;h.style.background=n===0?"#1b8a52":col(n)==="red"?"var(--red)":"#111";
+  $("#hist").prepend(h);while($("#hist").children.length>10)$("#hist").lastChild.remove();
+  bets={};$$("#board button[data-k^='n:']").forEach(b=>{if(b.dataset.k!=="n:0")b.remove()});drawBets();
+  rspinning=false;$("#rspin").disabled=false;
+ },4400);
+};
+
+/* wheel */
+const ORD=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+function buildWheel(){
+ const C=130,seg=360/37;let s="";
+ const pt=(rad,deg)=>{const a=(deg-90)*Math.PI/180;return[C+rad*Math.cos(a),C+rad*Math.sin(a)]};
+ ORD.forEach((n,i)=>{const a0=i*seg,a1=(i+1)*seg,[x0,y0]=pt(124,a0),[x1,y1]=pt(124,a1),[x2,y2]=pt(88,a1),[x3,y3]=pt(88,a0);
+  const f=n===0?"#1b8a52":col(n)==="red"?"#c8412f":"#151515";
+  s+=`<path d="M${x0} ${y0}A124 124 0 0 1 ${x1} ${y1}L${x2} ${y2}A88 88 0 0 0 ${x3} ${y3}Z" fill="${f}" stroke="#e0a82e" stroke-width=".8"/>`;
+  const[tx,ty]=pt(106,a0+seg/2);
+  s+=`<text x="${tx}" y="${ty}" transform="rotate(${a0+seg/2} ${tx} ${ty})" fill="#fff" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="central">${n}</text>`});
+ s+='<circle cx="130" cy="130" r="84" fill="#0b4430" stroke="#e0a82e" stroke-width="3"/><path d="M130 62V198M62 130H198" stroke="#e0a82e" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="130" r="14" fill="#e0a82e"/>';
+ $("#wheel").innerHTML=s;
+}
+let wrot=0;
+function spinWheel(n){
+ const center=(ORD.indexOf(n)+.5)*360/37;
+ wrot+=1800+((-center-wrot)%360+360)%360;
+ const w=$("#wspin"),b=$("#bball");
+ b.style.transition="none";b.style.transform="rotate(0deg) translateY(-106px)";void b.offsetWidth;
+ w.style.transition="transform 4.2s cubic-bezier(.15,.6,.15,1)";w.style.transform=`rotate(${wrot}deg)`;
+ b.style.transition="transform 4.2s cubic-bezier(.2,.5,.2,1)";b.style.transform="rotate(-1440deg) translateY(-106px)";
+}
+/* lever */
+(function(){
+ const k=$("#knob");let y0=null,dy=0;
+ const back=()=>{k.style.transition="transform .35s";k.style.transform="translateY(0)"};
+ k.addEventListener("pointerdown",e=>{y0=e.clientY;dy=0;k.style.transition="none";k.setPointerCapture(e.pointerId)});
+ k.addEventListener("pointermove",e=>{if(y0===null)return;dy=Math.max(0,Math.min(100,e.clientY-y0));k.style.transform=`translateY(${dy}px)`});
+ k.addEventListener("pointerup",()=>{if(y0===null)return;y0=null;
+  if(dy<6){k.style.transition="transform .2s";k.style.transform="translateY(100px)";setTimeout(back,220);$("#spin").click()}
+  else{back();if(dy>50)$("#spin").click()}});
+ k.addEventListener("pointercancel",()=>{y0=null;back()});
+ k.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#spin").click()}});
+})();
+/* header coin tap */
+(function(){let c=0,t=0;$("#secret").addEventListener("click",()=>{const n=Date.now();c=n-t<700?c+1:1;t=n;if(c>=7){c=0;add(50)}})})();
+/* settings */
+const base=()=>({easy:8,medium:12,hard:16})[S.diff]||10;
+let AC=null,tm=null;
+function beep(f,d){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function clearTimer(){clearInterval(tm);tm=null}
+function startTimer(){clearTimer();const bar=$('#tbar');bar.hidden=!S.timer;if(!S.timer)return;const tot=({easy:20,medium:15,hard:12})[S.diff]*1000,t0=Date.now();$('#tfill').style.width='100%';tm=setInterval(()=>{const f=1-(Date.now()-t0)/tot;$('#tfill').style.width=Math.max(0,f*100)+'%';if(f<=0){clearTimer();timeUp()}},100)}
+function timeUp(){if(locked)return;locked=true;S.total++;S.streak=0;$$('#opts button').forEach(x=>{x.disabled=true;if(x.textContent===cur.a)x.classList.add('right')});$('#lmsg').textContent=t('Time’s up! The answer is {0}.',cur.a);$('#next').hidden=false;beep(180,.25);stats();save()}
+function applyTheme(){const h=document.documentElement;if(S.theme==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',S.theme)}
+function seg(id,get,set){const bs=$$('#'+id+' button'),paintSeg=()=>bs.forEach(b=>b.classList.toggle('sel',b.dataset.v===String(get())));bs.forEach(b=>b.onclick=()=>{set(b.dataset.v);save();paintSeg()});paintSeg()}
+seg('sdiff',()=>S.diff,v=>{S.diff=v;ask()});
+seg('stimer',()=>S.timer?1:0,v=>{S.timer=v==='1';ask()});
+seg('ssound',()=>S.sound?1:0,v=>{S.sound=v==='1';beep(660,.1)});
+seg('stheme',()=>S.theme,v=>{S.theme=v;applyTheme()});
+let armed=false;
+$('#reset').onclick=()=>{const b=$('#reset');if(!armed){armed=true;b.textContent=t('Tap again to erase everything');setTimeout(()=>{armed=false;b.textContent=t('Reset coins and stats')},3000);return}
+ armed=false;b.textContent=t('Reset coins and stats');Object.assign(S,{coins:50,streak:0,right:0,total:0,pts:0,wins:0});paint();ask()};
+const modal=$('#modal'),openSet=()=>{modal.hidden=false;$('#close').focus()},closeSet=()=>{modal.hidden=true;$('#gear').focus()};
+$('#gear').onclick=openSet;$('#close').onclick=closeSet;
+modal.addEventListener('click',e=>{if(e.target===modal)closeSet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeSet()});
+/* play points, streak odds, custom bets */
+const cost=b=>1+Math.floor(b/200);
+const roll=()=>[0,1,2].map(()=>SYM[r(0,SYM.length-1)]);
+const pay=(x,b)=>x[0]===x[1]&&x[1]===x[2]?b*MULT[x[0]]:(x[0]===x[1]||x[1]===x[2]||x[0]===x[2])?b:0;
+const coldChance=w=>Math.min(.85,.2*(w-2)+.2);
+function rigSlots(b){
+ let x=roll();const w=S.wins;
+ if(w>=1&&w<=2){for(let i=0;i<w+1&&pay(x,b)<=b;i++)x=roll()}
+ else if(w>=3&&pay(x,b)>b&&Math.random()<coldChance(w)){let g=0;do{x=roll()}while(pay(x,b)>b&&++g<20)}
+ return x}
+function rigRoul(){
+ const st=total(),w=S.wins;let n=r(0,36);
+ if(w>=1&&w<=2){for(let i=0;i<w+1&&payout(n)<=st;i++)n=r(0,36)}
+ else if(w>=3&&payout(n)>st&&Math.random()<coldChance(w)){let g=0;do{n=r(0,36)}while(payout(n)>st&&++g<30)}
+ return n}
+function streakAfter(net,bet){
+ let s='';
+ if(net>0)S.wins++;
+ else if(net<0){const w=S.wins;
+  if(w>=3){const pen=Math.min(S.coins,Math.round(Math.min(bet*2,bet*.5*(w-2))));if(pen>0){add(-pen);s=t(' The table has turned cold: you lose an extra {0} coins.',pen)}}
+  S.wins=0}
+ updInfo();save();return s}
+function updInfo(){
+ const w=S.wins?t(' Win streak: {0}',S.wins)+(S.wins>=3?' ❄':' 🔥')+'.':'';
+ $('#scost').textContent=t('Each spin needs {0} solved exercise(s). Unlocked: {1}.',cost(sbet),S.pts)+w;
+ $('#rcost').textContent=t('This spin needs {0} solved exercise(s). Unlocked: {1}.',cost(total()),S.pts)+w;
+ $('#spin').textContent=t('Spin for {0} coins',sbet)}
+const clampBet=v=>{const n=parseInt(v,10);return isNaN(n)?null:Math.max(1,Math.min(500,n))};
+$('#sset').onclick=()=>{if(spinning)return;const n=clampBet($('#sc').value);
+ if(n===null){$('#smsg').textContent=t('Enter a bet from 1 to 500.');return}
+ sbet=n;$('#sc').value=n;$$('#sbet button').forEach(x=>x.classList.remove('sel'));$('#smsg').textContent=t('Bet set to {0} coins.',n);updInfo()};
+$('#rset').onclick=()=>{const n=clampBet($('#rc').value);
+ if(n===null){$('#rmsg').textContent=t('Enter a chip value from 1 to 500.');return}
+ chip=n;$('#rc').value=n;$$('#rchip button').forEach(x=>x.classList.remove('sel'));$('#rmsg').textContent=t('Chip set to {0} coins.',n)};
+/* language */
+const CS={'Earn coins':'Získej mince','Math':'Matematika','English':'Čeština','Science':'Přírodověda','Next question':'Další otázka','Slot machine':'Hrací automat','Roulette':'Ruleta','Spin the wheel':'Roztoč kolo','Bet number':'Vsadit číslo','Set bet':'Nastavit sázku','Set chip':'Nastavit žeton','Settings':'Nastavení','Language':'Jazyk','Question difficulty':'Obtížnost otázek','Answer timer':'Časovač odpovědi','Sound effects':'Zvukové efekty','Theme':'Vzhled','Reset progress':'Smazat postup','Easy':'Snadná','Medium':'Střední','Hard':'Těžká','Off':'Vypnuto','On':'Zapnuto','Auto':'Automaticky','Light':'Světlý','Dark':'Tmavý','Reset coins and stats':'Vynulovat mince a statistiky','Tap again to erase everything':'Klepni znovu pro smazání všeho','Learn':'Učení','Slots':'Automat','Red':'Červená','Black':'Černá','Odd':'Lichá','Even':'Sudá','Clear bets':'Smazat sázky','Number 0–36':'Číslo 0–36','Custom bet (1–500)':'Vlastní sázka (1–500)','Custom chip (1–500)':'Vlastní žeton (1–500)',
+'Right answers earn coins, and harder settings pay more. Three in a row adds a streak bonus.':'Správné odpovědi vydělávají mince, těžší nastavení platí víc. Tři v řadě přidá bonus za sérii.',
+'Play coins only. They have no cash value and can’t be bought or cashed out.':'Jen herní mince. Nemají žádnou hodnotu v penezích, nelze je koupit ani vyplatit.',
+'Three alike pays: 🧮 ×4 · 📖 ×5 · 🔬 ×8 · ⭐ ×15 · 💎 ×30<br>Any two alike gives your bet back.':'Tři stejné vyplatí: 🧮 ×4 · 📖 ×5 · 🔬 ×8 · ⭐ ×15 · 💎 ×30<br>Dvě stejné vrátí tvou sázku.',
+'Red, black, odd, even, low or high pays 2× your chip. A single number pays 36×.':'Červená, černá, lichá, sudá, nízká nebo vysoká vyplatí 2× žeton. Jedno číslo vyplatí 36×.',
+'Pick a bet and pull the lever.':'Vyber sázku a zatahej za páku.','Tap the board to place chips.':'Klepni na stůl a polož žetony.',
+'Correct! +{0} coins':'Správně! +{0} mincí',' (streak bonus {0})':' (bonus za sérii {0})','Not quite. The answer is {0}.':'Skoro. Správná odpověď je {0}.','Time’s up! The answer is {0}.':'Čas vypršel! Správná odpověď je {0}.','Streak: {0}   Play points: {1}':'Série: {0}   Herní body: {1}','{0} of {1} correct':'{0} z {1} správně',
+'Not enough coins. Answer some questions in Learn to earn more.':'Nemáš dost mincí. Odpověz na otázky v části Učení a vydělej další.',
+'This bet needs {0} play points and you have {1}. Answer {2} more correctly in Learn.':'Tato sázka stojí {0} herních bodů a ty máš {1}. Správně odpověz ještě na tolik otázek: {2}.',
+'These bets need {0} play points and you have {1}. Answer {2} more correctly in Learn.':'Tyto sázky stojí {0} herních bodů a ty máš {1}. Správně odpověz ještě na tolik otázek: {2}.',
+'Spinning…':'Točí se…','No match. Try again!':'Nic. Zkus to znovu!','Three alike! You win {0} coins.':'Tři stejné! Vyhráváš {0} mincí.','Two alike. Your bet comes back.':'Dvě stejné. Sázka se ti vrací.',
+' The table has turned cold: you lose an extra {0} coins.':' Stůl vychladl: ztrácíš navíc {0} mincí.',' Win streak: {0}':' Série výher: {0}',
+'Each spin costs {0} play points (you have {1}).':'Každé zatočení stojí {0} herních bodů (máš {1}).','This spin costs {0} play points (you have {1}).':'Toto zatočení stojí {0} herních bodů (máš {1}).','Spin for {0} coins':'Zatočit za {0} mincí',
+'Enter a bet from 1 to 500.':'Zadej sázku od 1 do 500.','Bet set to {0} coins.':'Sázka nastavena na {0} mincí.','Enter a chip value from 1 to 500.':'Zadej hodnotu žetonu od 1 do 500.','Chip set to {0} coins.':'Žeton nastaven na {0} mincí.',
+'Not enough coins for that chip.':'Na tento žeton nemáš dost mincí.','Chips on the table: {0}':'Žetony na stole: {0}','Enter a number from 0 to 36.':'Zadej číslo od 0 do 36.','Bets cleared.':'Sázky smazány.','Place at least one chip first.':'Nejdřív polož aspoň jeden žeton.','No more bets…':'Sázky uzavřeny…',
+'Ball lands on {0}. You win {1} coins!':'Kulička padla na {0}. Vyhráváš {1} mincí!','Ball lands on {0}. You get {2} back.':'Kulička padla na {0}. Vracíme ti {2}.','Ball lands on {0}. Chips lost.':'Kulička padla na {0}. Žetony jsou pryg.'};
+CS['Ball lands on {0}. Chips lost.']='Kulička padla na {0}. Žetony jsou pryč.';
+const t=(s,...a)=>{let x=(S.lang==='cs'&&CS[s])||s;a.forEach((v,i)=>{x=x.split('{'+i+'}').join(v)});return x};
+const CZ=[
+['Které slovo je podstatné jméno?','Stůl','Běžet','Rychle','Modrý'],
+['Které slovo je napsané správně?','Bydlet','Bidlet','Býdlet','Bydlét'],
+['Které slovo znamená opak slova „velký“?','Malý','Široký','Silný','Starý'],
+['Kolik slabik má slovo „škola“?','Dvě','Jednu','Tři','Čtyli'],
+['Které slovo je sloveso?','Plavat','Ryba','Zelený','Okno'],
+['Jaké je množné číslo slova „kočka“?','Kočky','Kočkové','Kočka','Kočků'],
+['Který pád odpovídá na otázku „koho? co?“?','Akuzativ (4. pád)','Nominativ (1. pád)','Dativ (3. pád)','Lokál (6. pád)'],
+['Které slovo je synonymem slova „rychlý“?','Hbitý','Líný','Tichý','Těžký'],
+['Která věta je napsaná správně?','Děti byly na výletě.','Děti bily na výletě.','Děti býli na výletě.','Děti bili na výletě.'],
+['Které slovo je přídačné jméno?','Krásný','Krása','Krášlit','Krásně'],
+['Věta „Je silný jako lev“ obsahuje…','přirovnání','zdrobněliny','přísloví','rým']];
+CZ[3][4]='Čtyři';
+CZ[10][1]='Přirovnání';
+const CZ_H=[
+['Které slovo je napsané správně?','Výjimečný','Vyjímečný','Výjimečni','Vijimečný'],
+['Která věta má správně čárku?','Řekl, že přijde.','Řekl že, přijde.','Řekl že přijde,','Řekl, že, přijde.'],
+['Doplň správný tvar: Mí bratři rádi ___ fotbal.','hrají','hráji','hrájí','hraji'],
+['Co je metafora?','Přenesení významu na základě podobnosti','Opakování hlásek','Zvukomalebné slovo','Přehnané zveličování'],
+['Který slovní druh je slovo „nebo“?','Spojka','Předložka','Částice','Citoslovce'],
+['Které slovo je antonymem slova „štědrý“?','Lakomý','Dobrosrdečný','Velkorysý','Bohatý'],
+['Kolik pádů má čeština?','Sedm','Pět','Šest','Osm'],
+['Kdo napsal knihu „Babička“?','Božena Němcová','Karel Čapek','Jaroslav Hašek','Alois Jirásek'],
+['Které slovo je sloveso v 1. osobě množného čísla?','Děláme','Dělá','Dělají','Děláte'],
+['Jak se nazývá slovo opačného významu?','Antonymum','Synonymum','Homonymum','Zdrobněnina']];
+const SC_CS=[
+['Která planeta je nejblíž Slunci?','Merkur','Venuše','Mars','Země'],
+['Který plyn přijímají rostliny při fotosyntéze?','Oxid uličitý','Kyslík','Dusík','Helium'],
+['Jaký je chemický vzorec vody?','H₂O','CO₂','O₂','NaCl'],
+['Která síla přitahuje předměty k Zemi?','Gravitace','Tření','Magnetismus','Setrvačnost'],
+['Který je největší orgán lidského těla?','Kůže','Játra','Srdce','Mozek'],
+['Při jaké teplotě (°C) voda zamrzá?','0','10','32','100'],
+['Který z těchto živočichů je savec?','Delfín','Žralok','Pstruh','Tučňák'],
+['Co se nachází ve středu atomu?','Jádro','Elektron','Membrána','Orbita'],
+['Který plyn lidé potřebují k dýchání?','Kyslík','Vodík','Helium','Argon'],
+['Živočišové, kteří jedí jen rostliny, jsou…','Býložravci','Masožravci','Všežravci','Predátoři'],
+['Jak dlouho trvá Zemi oběh kolem Slunce?','Jeden rok','Jeden den','Jeden měsíc','Deset let'],
+['Která část rostliny přijímá vodu z půdy?','Kořeny','Listy','Okvětní lístky','Stonek']];
+const SC_CS_H=[
+['Co je „elektrárna“ buňky?','Mitochondrie','Ribozom','Jádro','Golgiho aparát'],
+['Jaké je pH neutrálního roztoku?','7','0','14','1'],
+['Která částice má záporný náboj?','Elektron','Proton','Neutron','Foton'],
+['Jaká je chemická značka sodíku?','Na','So','S','Sd'],
+['První Newtonův zákon se týká…','Setrvačnosti','Přeměny energie','Akce a reakce','Pouze gravitace'],
+['Který děj mění plyn na kapalinu?','Kondenzace','Vypařování','Sublimace','Tání'],
+['Jaká je jednotka elektrického odporu?','Ohm','Volt','Ampér','Watt'],
+['Která vrstva Země je tekutá?','Vnější jádro','Plášť','Kůra','Vnitřní jádro'],
+['Který plyn je v zemské atmosféře nejhojnější?','Dusík','Kyslík','Oxid uličitý','Argon'],
+['Jak rychle se šíří světlo (km/s)?','300 000','30 000','3 000','3 000 000'],
+['Který z těchto plynů je vzácný?','Neon','Chlor','Dusík','Vodík']];
+const UI=[['#learn h2','Earn coins'],['#subj [data-s=math]','Math'],['#subj [data-s=english]','English'],['#subj [data-s=science]','Science'],['#next','Next question'],['#slots h2','Slot machine'],['#roul h2','Roulette'],['#rspin','Spin the wheel'],['#addnum','Bet number'],['#sset','Set bet'],['#rset','Set chip'],['#stitle','Settings'],['#sdiff [data-v=easy]','Easy (7th grade)'],['#sdiff [data-v=medium]','Medium (8th grade)'],['#sdiff [data-v=hard]','Hard (9th grade)'],['#stimer [data-v="0"]','Off'],['#stimer [data-v="1"]','On'],['#ssound [data-v="1"]','On'],['#ssound [data-v="0"]','Off'],['#stheme [data-v=auto]','Auto'],['#stheme [data-v=light]','Light'],['#stheme [data-v=dark]','Dark'],['#reset','Reset coins and stats'],
+['#learn .note','Right answers earn coins, and harder settings pay more. Three in a row adds a streak bonus.'],['main>.note','Play coins only. They have no cash value and can’t be bought or cashed out.'],
+['#slots .pay:not(#scost)','Three alike pays: 🧮 ×4 · 📖 ×5 · 🔬 ×8 · ⭐ ×15 · 💎 ×30<br>Any two alike gives your bet back.'],['#roul .pay:not(#rcost)','Red, black, odd, even, low or high pays 2× your chip. A single number pays 36×.'],['#smsg','Pick a bet and pull the lever.'],['#rmsg','Tap the board to place chips.']];
+const SETL=['Language','Question difficulty','Answer timer','Sound effects','Theme','Reset progress'],BL={red:'Red',black:'Black',odd:'Odd',even:'Even'};
+function applyLang(){
+ document.documentElement.lang=S.lang;
+ UI.forEach(([s,k])=>{const e=$(s);if(e)e.innerHTML=t(k)});
+ $$('nav button').forEach(b=>{b.lastChild.textContent=t({learn:'Learn',slots:'Slots',roul:'Roulette'}[b.dataset.t])});
+ $$('.set b').forEach((e,i)=>{e.textContent=t(SETL[i])});
+ $$('#board button[data-k]').forEach(b=>{const m=BL[b.dataset.k];if(m)b.firstChild.textContent=t(m)});
+ $('#num').placeholder=t('Number 0–36');$('#sc').placeholder=t('Custom bet (1–500)');$('#rc').placeholder=t('Custom chip (1–500)');
+ updInfo();drawBets()}
+/* grade levels: easy = 7th, medium = 8th, hard = 9th */
+const CSM=[['What is ','Kolik je '],['Solve for x:','Najdi x:'],['Solve: ','Řeš: '],['Solve x² = ','Řeš x² = '],['% of ','% z '],['Perimeter of a rectangle with sides ','Obvod obdélníku se stranami '],['Area of a triangle: base ','Obsah trojúhelníku: základna '],[', height ',', výška '],['Hypotenuse of a right triangle with legs ','Přepona pravoúhlého trojúhelníku s odvěsnami '],['If f(x) = ','Když f(x) = '],[', what is ',', kolik je '],['Larger root of ','Větší kořen rovnice '],[' for x = ',' pro x = '],[' and ',' a ']];
+function gradeMath(d){
+ const t=Math.random();let a,b,c,p,x,y;
+ if(d==='easy'){
+  if(t<.2){p=[10,20,25,50,75][r(0,4)];b=r(2,15)*20;return mk('What is '+p+'% of '+b+'?',p*b/100)}
+  if(t<.4){a=r(2,15);b=r(a+1,25);return mk('What is \u2212'+a+' \u2212 '+b+'?',-a-b)}
+  if(t<.6){x=r(2,15);b=r(2,9);c=r(1,20);return mk('Solve for x: '+b+'x + '+c+' = '+(b*x+c),x)}
+  if(t<.75){a=r(3,15);b=r(3,20);return mk('Perimeter of a rectangle with sides '+a+' and '+b,2*(a+b))}
+  if(t<.9){b=r(2,10)*2;a=r(3,15);return mk('Area of a triangle: base '+b+', height '+a,b*a/2)}
+  a=r(3,12);b=r(3,12);c=r(1,30);return mk('What is '+a+' \u00d7 '+b+' \u2212 '+c+'?',a*b-c)}
+ if(d==='medium'){
+  if(t<.25){x=r(2,12);a=r(4,9);b=r(1,a-1);c=r(1,15);return mk('Solve for x: '+a+'x + '+c+' = '+b+'x + '+((a-b)*x+c),x)}
+  if(t<.45){a=r(5,20);return mk('What is \u221a'+a*a+'?',a)}
+  if(t<.65){const T=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]][r(0,3)],k=r(1,3);return mk('Hypotenuse of a right triangle with legs '+T[0]*k+' and '+T[1]*k,T[2]*k)}
+  if(t<.8){a=r(2,5);b=r(2,4);return mk('What is '+a+'^'+b+'?',Math.pow(a,b))}
+  if(t<.9){a=r(3,9);b=r(3,9);c=r(1,30);return mk('What is (\u2212'+a+') \u00d7 '+b+' + '+c+'?',-a*b+c)}
+  a=r(3,9);b=r(2,9);c=r(1,10);return mk('What is ('+a+' + '+b+')\u00b2 \u2212 '+c+'?',(a+b)**2-c)}
+ if(t<.18){x=r(2,15);a=r(2,6);b=r(1,9);return mk('If f(x) = '+a+'x \u2212 '+b+', what is f('+x+')?',a*x-b)}
+ if(t<.36){x=r(2,15);y=r(1,x-1);return mk('Solve: x + y = '+(x+y)+' and x \u2212 y = '+(x-y)+'. What is x?',x)}
+ if(t<.54){a=r(1,7);b=r(a+1,9);return mk('Larger root of x\u00b2 \u2212 '+(a+b)+'x + '+a*b+' = 0',b)}
+ if(t<.68){a=r(11,25);return mk('Solve x\u00b2 = '+a*a+', x > 0. What is x?',a)}
+ if(t<.82){p=[10,20,25,40][r(0,3)];b=r(2,15)*20;return mk(b+' \u2212 '+p+'% of '+b,b-p*b/100)}
+ a=r(2,5);b=r(2,9);c=r(1,20);x=r(2,8);return mk('What is '+a+'x\u00b2 \u2212 '+b+'x + '+c+' for x = '+x+'?',a*x*x-b*x+c)
+}
+const EN8=[
+['Which sentence is in the passive voice?','The window was broken by the storm.','The storm broke the window.','The storm is breaking the window.','The storm will break the window.'],
+['“Her words were a dagger to his heart” is a…','Metaphor','Simile','Oxymoron','Idiom'],
+['Choose the correct form: “If I ___ you, I would apologize.”','were','was','am','be'],
+['What does the prefix “mis-” mean in “misunderstand”?','Wrongly','Again','Before','Not'],
+['Which word is the conjunction in “She stayed home because it rained”?','because','stayed','home','rained'],
+['“Deafening silence” is an example of…','Oxymoron','Simile','Onomatopoeia','Alliteration'],
+['Which sentence is punctuated correctly?','“Come here,” she said.','“Come here” she said.','“Come here,” She said.','“Come here.” she said.']];
+const EN9=[
+['What is an unreliable narrator?','A narrator whose account cannot be fully trusted','A narrator who never appears in the story','A narrator who knows everything','A narrator who speaks in rhyme'],
+['“It was the best of times, it was the worst of times” uses…','Antithesis','Onomatopoeia','Personification','Hyperbole'],
+['Which sentence is correct?','Neither the teacher nor the students were late.','Neither the teacher nor the students was late.','Neither the teacher nor the students is late.','Neither the teacher nor the students be late.'],
+['What does “ephemeral” mean?','Lasting a very short time','Extremely large','Deeply emotional','Hard to understand'],
+['The theme of a story is…','Its central message or idea','Its setting','Its main character','Its first sentence'],
+['Which word is a synonym of “meticulous”?','Careful','Careless','Cheerful','Hasty'],
+['Which sentence uses the subjunctive mood?','I suggest that he be present.','He is present.','He was present.','He will be present.']];
+const SC8=[
+['What is the chemical formula of table salt?','NaCl','KCl','NaOH','CaCO₃'],
+['What kind of energy does a moving car have?','Kinetic energy','Potential energy','Only thermal energy','Nuclear energy'],
+['What is the SI unit of force?','Newton','Joule','Watt','Pascal'],
+['Which organelle carries out photosynthesis?','Chloroplast','Mitochondrion','Nucleus','Vacuole'],
+['Which blood cells carry oxygen?','Red blood cells','White blood cells','Platelets','Plasma'],
+['Which gas is released when a metal reacts with an acid?','Hydrogen','Oxygen','Carbon dioxide','Nitrogen'],
+['Which type of rock forms from cooled magma?','Igneous','Sedimentary','Metamorphic','Fossil']];
+const SC9=[
+['What is the formula for speed?','distance ÷ time','time ÷ distance','distance × time','mass × acceleration'],
+['What bond forms when atoms share electrons?','Covalent bond','Ionic bond','Metallic bond','Hydrogen bond'],
+['In Ohm’s law V = I × R, what does I stand for?','Current','Inertia','Intensity of light','Ionization'],
+['What is the role of mRNA?','Carries genetic instructions to ribosomes','Permanently stores all genetic information','Builds cell membranes','Digests proteins'],
+['An organism with two identical alleles for a trait is…','Homozygous','Heterozygous','Recessive only','Mutated'],
+['Which process is exothermic?','Combustion','Melting ice','Evaporation of water','Photosynthesis'],
+['How many chromosomes are in a normal human body cell?','46','23','44','48']];
+const CZ8=[
+['Která věta má nevyjádřený podmět?','Jdu do školy.','Petr jde do školy.','Škola je veliká.','Děti hrají fotbal.'],
+['Který slovní druh je ohebný?','Podstatné jméno','Příslovce','Předložka','Spojka'],
+['Co je přívlastek?','Větný člen, který blíže určuje podstatné jméno','Větný člen vyjadřující děj','Větný člen vyjadřující okolnost','Spojovací výraz'],
+['Které slovo je napsáno správně?','Příjemný','Příjémný','Přijemný','Přýjemný'],
+['Který literární druh je báseň?','Lyrika','Epika','Drama','Publicistika'],
+['Kdo napsal drama R.U.R.?','Karel Čapek','Jaroslav Seifert','Karel Hynek Mácha','Václav Havel'],
+['Která věta je napsána správně?','Zítra bychom mohli jít do kina.','Zítra by jsme mohli jít do kina.','Zítra bysme mohli jít do kina.','Zítra bichom mohli jít do kina.']];
+const CZ9=[
+['Které slovo je napsáno správně?','Zajímavý','Zajimavý','Zajímavi','Zájimavý'],
+['Kdo je autorem básnické sbírky Máj?','Karel Hynek Mácha','Karel Jaromír Erben','Jan Neruda','Božena Němcová'],
+['Která z těchto vět je souvětí?','Přišel jsem, protože jsi mě zavolal.','Přišel jsem včera.','Pršelo celý den.','Kniha leží na stole.'],
+['Který pád odpovídá na otázku „komu? čemu?“?','Dativ (3. pád)','Genitiv (2. pád)','Akuzativ (4. pád)','Instrumentál (7. pád)'],
+['Jak se nazývá přenesení pojmenování na základě vnější podobnosti?','Metafora','Metonymie','Synekdocha','Personifikace'],
+['Kdo napsal román Válka s mloky?','Karel Čapek','Alois Jirásek','Karel Poláček','Jan Werich'],
+['Který výraz je hovorový (nespisovný)?','Auťák','Auto','Automobil','Vůz'],
+['Co je homonymum?','Slovo se stejnou podobou a jiným významem','Slovo opačného významu','Slovo stejného významu','Zdrobnělé slovo']];
+const SC_CS8=[
+['Jaký je chemický vzorec kuchyňské soli?','NaCl','KCl','NaOH','CaCO₃'],
+['Jakou energii má jedoucí auto?','Pohybovou (kinetickou)','Polohovou (potenciální)','Pouze tepelnou','Jadernou'],
+['Jaká je jednotka síly?','Newton','Joule','Watt','Pascal'],
+['Která organela provádí fotosyntézu?','Chloroplast','Mitochondrie','Jádro','Vakuola'],
+['Které krevní buňky přenášejí kyslík?','Červené krvinky','Bílé krvinky','Krevní destičky','Krevní plazma'],
+['Jaký plyn vzniká reakcí kovů s kyselinami?','Vodík','Kyslík','Oxid uhličitý','Dusík'],
+['Jaký druh horniny vzniká ztuhnutím magmatu?','Vyvřelá','Usazená','Přeměněná','Zkamenělá']];
+const SC_CS9=[
+['Jaký je vzorec pro rychlost?','dráha ÷ čas','čas ÷ dráha','dráha × čas','hmotnost × zrychlení'],
+['Jaká vazba vzniká sdílením elektronů mezi atomy?','Kovalentní','Iontová','Kovová','Vodíková'],
+['Co označuje písmeno I v Ohmově zákonu U = I × R?','Proud','Setrvačnost','Intenzitu světla','Ionizaci'],
+['Jakou roli má mRNA?','Přenáší genetickou informaci k ribozomům','Trvale uchovává veškerou genetickou informaci','Tvoří buněčné membrány','Tráví bílkoviny'],
+['Organismus se dvěma stejnými alelami určitého znaku je…','Homozygot','Heterozygot','Pouze recesivní','Mutant'],
+['Který děj je exotermický?','Hoření','Tání ledu','Vypařování vody','Fotosyntéza'],
+['Kolik chromozomů má normální lidská tělní buňka?','46','23','44','48']];
+Object.assign(CS,{'Easy (7th grade)':'Snadná (7. třída)','Medium (8th grade)':'Střední (8. třída)','Hard (9th grade)':'Těžká (9. třída)',
+'Solve {0} more exercise(s) correctly in Learn to unlock this spin.':'Pro odemčení tohoto zatočení správně vyřeš v části Učení ještě příklady: {0}.',
+'Each spin needs {0} solved exercise(s). Unlocked: {1}.':'Každé zatočení vyžaduje vyřešené příklady: {0}. Odemčeno: {1}.',
+'This spin needs {0} solved exercise(s). Unlocked: {1}.':'Toto zatočení vyžaduje vyřešené příklady: {0}. Odemčeno: {1}.',
+'Streak: {0}   Unlocked spins: {1}':'Série: {0}   Odemčená zatočení: {1}'});
+seg('slang',()=>S.lang,v=>{S.lang=v;applyLang();ask()});
+applyLang();
+applyTheme();
+buildWheel();
+/* start */
+if(S.coins<5)S.coins=20; /* small refill so no one is ever stuck at zero on reopening */
+paint();ask();
+</script>
+ <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err));
+    });
+  }
+ </script>
+</body>
+</html>
